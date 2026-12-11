@@ -24,8 +24,8 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--cream); color: var(--ink);
   font-family: var(--sans); font-size: 16px; line-height: 1.55;
-  padding-bottom: 84px; /* room for the sticky bar on phones */
 }
+body.page-has-sticky-bar { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 img, svg { max-width: 100%; display: block; }
 h1, h2, h3 { font-family: var(--serif); line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
 h1 { font-size: clamp(2.3rem, 9vw, 4.1rem); font-weight: 800; }
@@ -235,6 +235,34 @@ textarea:focus, input:focus, select:focus { outline: none; border-color: var(--t
 .sticky-bar small { display: block; color: #c7d0c0; line-height: 1.1; }
 .sticky-bar strong { font-size: 1rem; }
 
+/* ---------- Mobile layout ---------- */
+@media (max-width: 719px) {
+  .site-header .wrap { gap: 8px; }
+  .brand { flex-shrink: 0; gap: 8px; font-size: clamp(1.05rem, 5vw, 1.25rem); white-space: nowrap; }
+  .brand img { width: 30px; height: 30px; flex-shrink: 0; }
+  .nav { flex-shrink: 0; gap: clamp(8px, 2.5vw, 11px); font-size: clamp(0.8rem, 3.5vw, 0.9rem); white-space: nowrap; }
+  .nav > a:not(.btn) { padding-block: 10px; }
+  .nav .btn-small { min-height: 44px; padding-inline: clamp(10px, 3vw, 12px); font-size: 0.82rem; }
+  .btn-small { min-height: 44px; }
+
+  .sticky-bar {
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    min-height: 64px;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .sticky-bar > div { flex: 1 1 auto; min-width: 0; }
+  .sticky-bar strong, .sticky-bar small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sticky-bar strong { font-size: 0.9rem; }
+  .sticky-bar small { font-size: 0.75rem; }
+  .sticky-bar .btn-small { flex: 0 0 auto; min-height: 44px; padding-inline: 14px; white-space: nowrap; }
+}
+@media (max-width: 359px) {
+  .site-header .wrap { width: calc(100% - 24px); }
+}
+
 /* ---------- Toast ---------- */
 .toast { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 12px; opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 50; max-width: calc(100% - 32px); text-align: center; font-weight: 600; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -285,6 +313,7 @@ table.sub-table { display: none; width: 100%; border-collapse: collapse; backgro
 /* ---------- Tablet / desktop ---------- */
 @media (min-width: 720px) {
   body { padding-bottom: 0; }
+  body.page-has-sticky-bar { padding-bottom: 0; }
   .nav .link-hide-sm { display: inline; }
   .hero-grid { grid-template-columns: 1.1fr 0.9fr; gap: 48px; }
   .worries, .peace-grid { grid-template-columns: repeat(2, 1fr); }
