@@ -4,8 +4,9 @@
   "description": "Pocketful - a monthly snack box that learns your taste and never traps you.",
   "main": "src/server.js",
   "private": true,
+  "type": "commonjs",
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "scripts": {
     "start": "node src/server.js",

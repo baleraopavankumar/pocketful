@@ -1,7 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const config = require('./src/config');
-const { createApp } = require('./src/app');
+const { createApp } = require('./src/create-app');
 const { seedIfEmpty } = require('./src/seed');
 
 let initialized = false;

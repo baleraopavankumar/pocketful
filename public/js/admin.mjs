@@ -1,4 +1,4 @@
-import { $, h, api, money, formatDate, snackIndex } from './common.js';
+import { $, h, api, money, formatDate, snackIndex } from './common.mjs';
 
 const state = { page: 1, status: '', plan: '', q: '' };
 let snacks = new Map();

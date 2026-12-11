@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const config = require('./config');
-const { createApp } = require('./app');
+const { createApp } = require('./create-app');
 const { seedIfEmpty } = require('./seed');
 
 async function main() {

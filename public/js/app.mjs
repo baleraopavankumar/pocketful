@@ -1,4 +1,4 @@
-import { $, $$, h, api, money, formatDate, toast, store, snackIndex } from './common.js';
+import { $, $$, h, api, money, formatDate, toast, store, snackIndex } from './common.mjs';
 
 const M = window.Matcher;
 

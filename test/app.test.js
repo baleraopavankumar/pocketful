@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createApp } = require('../src/app');
+const { createApp } = require('../src/create-app');
 
 async function withServer(app, run) {
   const server = app.listen(0);
@@ -17,6 +17,16 @@ test('serves the shared matcher from the public asset path', async () => {
     const response = await fetch(`${baseUrl}/shared/matcher.js`);
     assert.equal(response.status, 200);
     assert.match(await response.text(), /root\.Matcher = factory/);
+  });
+});
+
+test('serves browser modules from their module URLs', async () => {
+  await withServer(createApp(), async (baseUrl) => {
+    for (const name of ['common', 'app', 'admin', 'manage']) {
+      const response = await fetch(`${baseUrl}/js/${name}.mjs`);
+      assert.equal(response.status, 200);
+      assert.match(response.headers.get('content-type'), /javascript/);
+    }
   });
 });
 
