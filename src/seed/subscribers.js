@@ -1,5 +1,5 @@
 const crypto = require('node:crypto');
-const Matcher = require('../../shared/matcher');
+const Matcher = require('../../public/shared/matcher');
 const { getPlan, PLAN_IDS } = require('../plans');
 const { nextShipDate, shipDateInMonths } = require('../lib/dates');
 

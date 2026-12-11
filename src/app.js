@@ -4,9 +4,8 @@ const helmet = require('helmet');
 const config = require('./config');
 const { errorHandler } = require('./lib/http');
 
-function createApp() {
-  const app = express();
-  app.set('trust proxy', 1); // behind Render/Railway's proxy, so rate limits see the real IP
+function createApp({ app = express(), beforeRequests } = {}) {
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
 
   app.use(
@@ -28,6 +27,12 @@ function createApp() {
   );
   app.use(express.json({ limit: '20kb' }));
 
+  if (beforeRequests) {
+    app.use((_req, _res, next) => {
+      Promise.resolve().then(beforeRequests).then(() => next(), next);
+    });
+  }
+
   app.use('/api', require('./routes/public'));
   app.use('/api/ai', require('./routes/ai'));
   app.use('/api/manage', require('./routes/manage'));
@@ -35,7 +40,7 @@ function createApp() {
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
 
   const root = path.join(__dirname, '..');
-  app.use('/shared', express.static(path.join(root, 'shared'), { maxAge: '1h' }));
+  app.use('/shared', express.static(path.join(root, 'public', 'shared'), { maxAge: '1h' }));
   app.use(express.static(path.join(root, 'public'), { extensions: ['html'], maxAge: config.isProd ? '1h' : 0 }));
 
   app.use(errorHandler);

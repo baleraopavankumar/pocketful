@@ -32,7 +32,7 @@ Built for the Carbiforce snack-subscription assignment. Node.js, Express, MongoD
 ## Project structure
 
 ```
-shared/matcher.js     taste-matching logic, used by BOTH server and browser (one source of truth)
+public/shared/matcher.js taste-matching logic, used by BOTH server and browser (one source of truth)
 src/
   server.js           boot: connect DB, seed if empty, listen
   app.js              express app, security headers (CSP), static files
@@ -63,21 +63,19 @@ npm run dev                 # http://localhost:3000
 
 The first start fills an empty database with sample data automatically. `npm run seed` wipes and refills it. `npm test` runs the unit tests.
 
-## Deploy (free): MongoDB Atlas + Render
+## Deploy: MongoDB Atlas + Vercel
 
-1. **Database**: create a free **M0** cluster on [MongoDB Atlas](https://www.mongodb.com/atlas). Add a database user, and under *Network Access* allow `0.0.0.0/0` (Render's IPs change). Copy the connection string and put `/pocketful` before the `?`.
-2. **Code**: push this folder to a new GitHub repository.
-3. **Host**: on [Render](https://render.com) choose *New → Web Service*, connect the repo, then:
-   - Build command: `npm install`
-   - Start command: `npm start`
-   - Environment variables: `MONGODB_URI`, `ADMIN_PASSWORD`, `NODE_ENV=production`, and optionally `ANTHROPIC_API_KEY`
-4. Open the URL. Sample data loads on first boot. Free Render services sleep after inactivity, so open the link once before you share it (first load can take ~30 seconds).
+1. **Database**: use the existing Atlas cluster and the `pocketful` database. Ensure the `pocketful-app` database user has `readWrite` access to that database. Atlas Network Access must allow Vercel connections; for a quick assignment deployment, `0.0.0.0/0` works but allows connections from any IP.
+2. **Code**: push this repository to GitHub.
+3. **Host**: create a project on [Vercel](https://vercel.com), import `baleraopavankumar/pocketful`, and deploy from the repository root. Vercel detects the Express app and serves the files in `public/` as static assets.
+4. **Environment variables**: add `MONGODB_URI`, `ADMIN_PASSWORD`, and optionally `ANTHROPIC_API_KEY` and `SESSION_SECRET` in the Vercel project settings for Production. The MongoDB connection string should use the `pocketful` database. Never commit real values to GitHub.
+5. **Deploy**: redeploy after adding environment variables. The first request connects to Atlas and seeds the sample data only if the collections are empty.
 
 ### Environment variables
 
 | Name | Required | Purpose |
 |---|---|---|
-| `MONGODB_URI` | yes | Atlas connection string |
+| `MONGODB_URI` | yes | Atlas connection string for the `pocketful` database |
 | `ADMIN_PASSWORD` | yes (in production) | Password for `/admin` |
 | `ANTHROPIC_API_KEY` | no | Turns on the live AI Sommelier. Without it the smart fallback answers. |
 | `ANTHROPIC_MODEL` | no | Defaults to `claude-haiku-5-5` |
@@ -106,7 +104,7 @@ The hero includes an original AI-assisted vector illustration at **`public/img/h
 
 ## Design decisions worth explaining
 
-- **One matcher, two runtimes.** `shared/matcher.js` runs in the browser (instant feedback) and on the server (validation, seeding). The box a visitor previews is the box we save.
+- **One matcher, two runtimes.** `public/shared/matcher.js` runs in the browser (instant feedback) and on the server (validation, seeding). The box a visitor previews is the box we save.
 - **Never trust the browser.** On subscribe, the server keeps only the visitor's valid, diet-safe picks and rebuilds the rest, so a tampered request still produces a valid box.
 - **No accounts.** A 128-bit random token in a private link is the "login". Simpler for users, and it removes passwords from the threat model.
 - **No cron job.** Pauses end and ship dates roll forward lazily (`reconcile` in `lib/dates.js`) whenever a subscription is read.

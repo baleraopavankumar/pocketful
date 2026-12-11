@@ -15,7 +15,7 @@ Pocketful is a monthly snack box built around the two reasons people don't subsc
 - Sample data throughout: 18 snacks, 28 subscribers
 
 ## Stack
-Node.js + Express, MongoDB (Atlas), vanilla JS front end, Claude API for the Sommelier (with a fallback so it never breaks), hosted on Render.
+Node.js + Express, MongoDB (Atlas), vanilla JS front end, Claude API for the Sommelier (with a fallback so it never breaks), hosted on Vercel.
 
 ## Where AI adds something
 Not a chatbot bolted on: it translates free-text moods into the same taste dials the visitor already understands, and the result is verified against the real catalogue and dietary filters before anything is shown.

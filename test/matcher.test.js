@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const Matcher = require('../shared/matcher');
+const Matcher = require('../public/shared/matcher');
 const snacks = require('../src/seed/snacks');
 
 const tastes = { sweet: 1, salty: 4, spicy: 4, crunch: 5 };
