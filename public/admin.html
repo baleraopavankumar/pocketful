@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Owner dashboard - Pocketful</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body style="padding-bottom:0">
+  <!-- Sign in -->
+  <main class="panel login-card" id="login" hidden>
+    <a class="brand" href="/" style="margin-bottom:14px"><img src="/img/logo.svg" alt="" width="34" height="34"> Pocketful</a>
+    <h1 style="font-size:1.8rem">Owner sign in</h1>
+    <form id="loginForm" style="margin-top:14px">
+      <label class="sr-only" for="password">Password</label>
+      <input id="password" type="password" placeholder="Admin password" autocomplete="current-password" required>
+      <p class="form-msg error" id="loginMsg" role="alert"></p>
+      <button class="btn btn-primary" type="submit" style="width:100%;margin-top:8px">Sign in</button>
+    </form>
+  </main>
+
+  <!-- Dashboard -->
+  <div id="dash" hidden>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="34" height="34"> Pocketful <span class="badge" style="margin-left:2px">OWNER</span></a>
+        <nav class="nav"><button class="btn btn-ghost btn-small" id="logout" type="button">Sign out</button></nav>
+      </div>
+    </header>
+
+    <main class="admin-wrap">
+      <h1 style="font-size:2rem">Subscribers</h1>
+      <div class="kpis" id="kpis"></div>
+      <p class="eyebrow" style="margin:6px 0 0">Most-loved snacks right now</p>
+      <ul class="top-snacks" id="topSnacks"></ul>
+
+      <div class="toolbar" style="margin-top:18px">
+        <input class="search" id="q" type="search" placeholder="Search name, email or city" aria-label="Search subscribers">
+        <select id="statusFilter" aria-label="Filter by status">
+          <option value="">All statuses</option><option value="active">Active</option><option value="paused">Paused</option><option value="cancelled">Cancelled</option>
+        </select>
+        <select id="planFilter" aria-label="Filter by plan">
+          <option value="">All plans</option><option value="taster">Taster</option><option value="classic">Classic</option><option value="feast">Feast</option>
+        </select>
+        <a class="btn btn-small" id="exportBtn" href="/api/admin/export.csv">Export CSV</a>
+      </div>
+
+      <div class="sub-list" id="cards"></div>
+      <table class="sub-table">
+        <thead><tr><th>Subscriber</th><th>Plan</th><th>Status</th><th>Taste dials</th><th>Box</th><th>Next box</th><th>Joined</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="empty" id="none" hidden>No subscribers match those filters.</p>
+
+      <div class="pager">
+        <button class="btn btn-small btn-ghost" id="prev" type="button">← Previous</button>
+        <span id="pageInfo" class="fine"></span>
+        <button class="btn btn-small btn-ghost" id="next" type="button">Next →</button>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

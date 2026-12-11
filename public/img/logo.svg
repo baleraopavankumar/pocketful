@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Pocketful logo">
+  <defs>
+    <mask id="bite">
+      <rect width="48" height="48" fill="#fff"/>
+      <circle cx="40" cy="9" r="8" fill="#000"/>
+    </mask>
+  </defs>
+  <g mask="url(#bite)">
+    <circle cx="24" cy="25" r="20" fill="#E8472B"/>
+  </g>
+  <circle cx="16" cy="22" r="2.6" fill="#FFF6E8"/>
+  <circle cx="27" cy="30" r="2.6" fill="#FFF6E8"/>
+  <circle cx="16" cy="33" r="1.9" fill="#FFF6E8"/>
+  <circle cx="29" cy="19" r="1.7" fill="#F5B82E"/>
+</svg>

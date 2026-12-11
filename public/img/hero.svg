@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 460" role="img" aria-label="An open Pocketful snack box with snacks bursting out of it">
+  <ellipse cx="260" cy="420" rx="190" ry="20" fill="#1F2A1F" opacity=".12"/>
+  <!-- snacks popping out -->
+  <g>
+    <path d="M118 150 l52 -22 l22 52 z" fill="#F5B82E" transform="rotate(-14 150 160)"/>
+    <circle cx="150" cy="162" r="4" fill="#E8472B" opacity=".55"/>
+    <circle cx="372" cy="118" r="38" fill="#B8733A"/>
+    <circle cx="358" cy="108" r="5" fill="#5B3416"/><circle cx="382" cy="124" r="5" fill="#5B3416"/><circle cx="364" cy="134" r="4" fill="#5B3416"/>
+    <rect x="228" y="52" width="104" height="38" rx="19" fill="#2F7D5B" transform="rotate(-18 280 71)"/>
+    <rect x="244" y="62" width="14" height="14" rx="7" fill="#9FD8B9" transform="rotate(-18 280 71)"/>
+    <path d="M404 206 q34 -34 62 0 q-6 34 -34 40 q-34 -6 -28 -40z" fill="#FFC9B5"/>
+    <circle cx="86" cy="236" r="26" fill="#FFE08A"/><circle cx="86" cy="236" r="9" fill="#F5B82E"/>
+    <circle cx="200" cy="96" r="9" fill="#E8472B"/><circle cx="432" cy="86" r="7" fill="#2F7D5B"/><circle cx="64" cy="132" r="7" fill="#E8618C"/>
+  </g>
+  <!-- back flaps -->
+  <path d="M96 238 L150 178 H370 L424 238 Z" fill="#C9361D"/>
+  <!-- box body -->
+  <path d="M84 232 H436 L412 410 Q410 420 400 420 H120 Q110 420 108 410 Z" fill="#E8472B"/>
+  <path d="M84 232 H436 L430 276 H90 Z" fill="#FFF6E8" opacity=".18"/>
+  <!-- label -->
+  <rect x="190" y="290" width="140" height="86" rx="14" fill="#FFF6E8"/>
+  <image href="/img/logo.svg" x="204" y="304" width="34" height="34"/>
+  <text x="244" y="326" font-family="Georgia, serif" font-weight="700" font-size="20" fill="#1F2A1F">Pocketful</text>
+  <text x="204" y="360" font-family="Arial, sans-serif" font-size="11" fill="#1F2A1F" opacity=".7">Made for your taste</text>
+  <!-- front flaps -->
+  <path d="M70 230 L116 190 H212 L196 236 Z" fill="#F0654A"/>
+  <path d="M450 230 L404 190 H308 L324 236 Z" fill="#F0654A"/>
+</svg>

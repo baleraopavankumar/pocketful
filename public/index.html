@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pocketful - a snack box that learns your taste</title>
+  <meta name="description" content="Tune your taste, taste the box before you pay, and skip, pause or cancel any time. Pocketful is the monthly snack box with no strings.">
+  <meta name="theme-color" content="#fff6e8">
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Pocketful home"><img src="/img/logo.svg" alt="" width="34" height="34"> Pocketful</a>
+      <nav class="nav" aria-label="Main">
+        <a class="link-hide-sm" href="#build">Build your box</a>
+        <a class="link-hide-sm" href="#exit">No lock-in</a>
+        <a href="/manage">Manage</a>
+        <a class="btn btn-primary btn-small" href="#subscribe">Subscribe</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">The monthly snack box with no strings</p>
+          <h1>Snacks picked for <em>your</em> taste. Leave <em>any</em> time.</h1>
+          <p class="lede">See your exact box before you pay a rupee. Not feeling it? Skip a month, pause, or cancel in two taps. No calls, no guilt trips.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#build">Build my box</a>
+            <a class="btn btn-ghost" href="#exit">How leaving works</a>
+          </div>
+          <ul class="chips">
+            <li>🧪 Taste it first</li>
+            <li>🔁 Swap any snack</li>
+            <li>🚪 Cancel in 2 taps</li>
+            <li>₹349 starter box</li>
+          </ul>
+        </div>
+        <div class="hero-art">
+          <img id="heroImg" src="/img/hero.svg" alt="An open Pocketful snack box with snacks bursting out" width="520" height="460" fetchpriority="high">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="worries">
+      <div class="wrap">
+        <p class="eyebrow">Two honest worries</p>
+        <h2>We built Pocketful around the<br>reasons you hesitate.</h2>
+        <div class="worries">
+          <article class="worry">
+            <p class="q">"What if I don't like the snacks?"</p>
+            <h3>Taste it before you commit</h3>
+            <ul>
+              <li>Set four taste dials and watch your box rebuild live.</li>
+              <li>Tell our AI Sommelier your mood and it tunes the dials for you.</li>
+              <li>Swap any snack you don't fancy, before you subscribe.</li>
+              <li>Start small with the 5-snack Taster box.</li>
+            </ul>
+            <a class="btn btn-primary btn-small" href="#build">Try the taste dials</a>
+          </article>
+          <article class="worry">
+            <p class="q">"What if I get stuck paying for it?"</p>
+            <h3>An exit that is always one tap away</h3>
+            <ul>
+              <li>No account or password. You get one private manage link.</li>
+              <li>Skip a month, pause up to 3 months, or cancel for good.</li>
+              <li>Skipped by mistake? Undo it. Cancelled? Come back in one tap.</li>
+              <li>We never make you call or write to us to leave.</li>
+            </ul>
+            <a class="btn btn-small" href="/manage?token=demo-pocketful">Try it on a demo account</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section builder" id="build">
+      <div class="wrap">
+        <p class="eyebrow">Step 1 · Taste it first</p>
+        <h2>Tune your box. Watch it change.</h2>
+        <p class="lede">Move a dial and the snacks reshuffle instantly. Every card shows how closely it matches your taste.</p>
+
+        <div class="builder-grid">
+          <div class="panel controls">
+            <h3>Your taste</h3>
+            <div id="dials"></div>
+
+            <fieldset>
+              <legend>Dietary needs</legend>
+              <div class="pill-row" id="diet"></div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Box size</legend>
+              <div class="plan-row" id="plans"></div>
+            </fieldset>
+
+            <form class="sommelier" id="sommForm" novalidate>
+              <h3>✨ Ask the Snack Sommelier</h3>
+              <p class="hint">Describe your mood in your own words. AI will tune the dials for you.</p>
+              <label class="sr-only" for="mood">Your mood or craving</label>
+              <textarea id="mood" maxlength="300" placeholder="e.g. Late-night coding, need something spicy and crunchy"></textarea>
+              <div class="mood-chips" id="moodChips"></div>
+              <button class="btn btn-small" type="submit" id="sommBtn">Tune my box</button>
+              <p class="form-msg" id="sommMsg" role="status"></p>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="box-head">
+              <div>
+                <h3>Your box</h3>
+                <p class="fine" id="boxSub"></p>
+              </div>
+              <div class="stat"><strong id="boxMatch">0%</strong><br><small>average match</small></div>
+            </div>
+            <div class="bubble" id="sommNote" hidden></div>
+            <ol class="snack-grid" id="boxGrid" aria-live="polite"></ol>
+            <p class="empty" id="boxEmpty" hidden>No snacks fit those filters. Try removing a dietary need.</p>
+            <p class="fine"><button class="btn btn-ghost btn-small" id="resetSwaps" hidden type="button">Reset my swaps</button></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="exit">
+      <div class="wrap">
+        <p class="eyebrow">Step 2 · Your exit is always open</p>
+        <h2>Not stuck. Ever.</h2>
+        <p class="lede">Every subscriber gets a private manage page. Three simple controls, no phone calls.</p>
+        <div class="peace-grid">
+          <article class="peace-card"><div class="big">⏭️</div><h3>Skip a month</h3><p>Busy month, full cupboard? Skip the next box and we'll shift your date. Changed your mind? Undo it.</p></article>
+          <article class="peace-card"><div class="big">⏸️</div><h3>Pause for 1 to 3 months</h3><p>Going travelling? Pause and your box restarts by itself on the date you picked.</p></article>
+          <article class="peace-card"><div class="big">👋</div><h3>Cancel in one tap</h3><p>No retention maze. Tell us why if you like, or don't. You can come back any time.</p></article>
+        </div>
+        <div class="center-cta">
+          <a class="btn btn-primary" href="/manage?token=demo-pocketful">Open the demo manage page</a>
+          <span>Press Skip, Pause or Cancel yourself. It's a safe demo account.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0" id="pantry-section">
+      <div class="wrap">
+        <p class="eyebrow">The pantry</p>
+        <h2>What could land in your box</h2>
+        <p class="lede">Eighteen snacks from small makers across India. Each one scored on the same four dials.</p>
+        <div class="pantry" id="pantry" tabindex="0" aria-label="All snacks, scroll sideways"></div>
+      </div>
+    </section>
+
+    <section class="section subscribe" id="subscribe">
+      <div class="wrap">
+        <p class="eyebrow">Step 3 · Make it yours</p>
+        <h2>Ready when you are.</h2>
+        <div class="sub-grid">
+          <aside class="summary" aria-live="polite">
+            <h3>Your box today</h3>
+            <ul id="sumList"></ul>
+            <div class="price-line"><span id="sumPlan">Classic</span><strong id="sumPrice">₹599</strong></div>
+            <p class="fine">per month. Ships on the 5th.</p>
+            <div class="promises"><b>The deal:</b> skip, pause or cancel any time from your private link. This demo takes no real payment.</div>
+          </aside>
+
+          <div class="form-card" id="formCard">
+            <form id="subForm" novalidate>
+              <div class="row-2">
+                <div class="field"><label for="name">Full name</label><input id="name" name="name" type="text" autocomplete="name" required><p class="err"></p></div>
+                <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required><p class="err"></p></div>
+              </div>
+              <div class="row-2">
+                <div class="field"><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"><p class="err"></p></div>
+                <div class="field"><label for="pincode">Pincode</label><input id="pincode" name="pincode" type="text" inputmode="numeric" maxlength="6" autocomplete="postal-code" required><p class="err"></p></div>
+              </div>
+              <div class="field"><label for="address">Delivery address</label><input id="address" name="address" type="text" autocomplete="street-address" required><p class="err"></p></div>
+              <div class="field"><label for="city">City</label><input id="city" name="city" type="text" autocomplete="address-level2" required><p class="err"></p></div>
+              <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+              <button class="btn btn-primary" type="submit" id="subBtn" style="width:100%">Start my box</button>
+              <p class="form-msg" id="subMsg" role="alert"></p>
+              <p class="fine">By subscribing you can skip, pause or cancel at any time from your manage link.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap">
+        <p class="eyebrow">Questions</p>
+        <h2>Good to know</h2>
+        <div class="faq">
+          <details><summary>How do I cancel?</summary><p>Open your private manage link and tap Cancel. That's it. There's no call, no email, and no waiting period. If you change your mind, the same page has a Come back button.</p></details>
+          <details><summary>When am I charged?</summary><p>Boxes ship on the 5th of each month and orders lock three days before. Skip or pause before the lock date and you won't be billed for that month.</p></details>
+          <details><summary>What if a snack isn't for me?</summary><p>Swap it for the next best match in the box builder before you subscribe, and set dietary filters so the wrong snacks never show up.</p></details>
+          <details><summary>How does the AI Sommelier work?</summary><p>It reads your mood, sets the four taste dials, and writes a short note. Your box is then built from our real pantry, so it can only ever suggest snacks we actually stock and that fit your dietary needs.</p></details>
+          <details><summary>Is this a real shop?</summary><p>Pocketful is a demo brand built for a developer assignment. The snacks, subscribers and prices are sample data and no payment is taken.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Pocketful. Demo project, sample data only.</span>
+      <span><a href="/manage">Manage subscription</a> · <a href="/admin">Owner login</a></span>
+    </div>
+  </footer>
+
+  <div class="sticky-bar" id="stickyBar">
+    <div><strong id="barBox">0 snacks</strong><small id="barSub"></small></div>
+    <a class="btn btn-primary btn-small" href="#subscribe">Subscribe</a>
+  </div>
+
+  <script src="/shared/matcher.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manage your box - Pocketful</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="34" height="34"> Pocketful</a>
+      <nav class="nav"><a href="/#build">Build a box</a></nav>
+    </div>
+  </header>
+
+  <main class="page-narrow">
+    <!-- Step 1: find the subscription -->
+    <section class="panel" id="lookup" hidden>
+      <p class="eyebrow">Manage your box</p>
+      <h1 style="font-size:2rem">Find your subscription</h1>
+      <p class="lede" style="font-size:1rem">Paste the private link or code we gave you when you subscribed. No password needed.</p>
+      <form id="lookupForm" style="margin-top:16px">
+        <label class="sr-only" for="code">Manage code</label>
+        <input id="code" type="text" placeholder="Paste your manage code or link" autocomplete="off" required>
+        <p class="form-msg error" id="lookupMsg" role="alert"></p>
+        <div class="inline-row" style="margin-top:10px">
+          <button class="btn btn-primary" type="submit">Open my box</button>
+          <button class="btn btn-ghost" type="button" id="useDemo">Use the demo account</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Step 2: the subscription -->
+    <section class="panel" id="account" hidden></section>
+
+    <p class="fine" id="demoNote" hidden style="margin-top:14px">
+      This is a demo account. Try anything, then
+      <button class="btn btn-ghost btn-small" id="resetDemo" type="button">reset the demo</button>
+    </p>
+  </main>
+
+  <dialog class="cancel-dialog" id="cancelDialog">
+    <form method="dialog" id="cancelForm">
+      <h3>Cancel your subscription?</h3>
+      <p class="fine" style="margin:0">No hard feelings. Tell us why if you like (optional). You can come back any time.</p>
+      <div class="pill-row" id="reasons"></div>
+      <div class="inline-row">
+        <button class="btn btn-danger" value="confirm" id="confirmCancel">Yes, cancel</button>
+        <button class="btn btn-ghost" value="keep">Keep my box</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/js/manage.js"></script>
+</body>
+</html>

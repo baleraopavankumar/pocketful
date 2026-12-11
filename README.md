@@ -1,0 +1,117 @@
+# Pocketful
+
+A monthly snack box that **lets you taste before you commit** and **never traps you**.
+
+Built for the Carbiforce snack-subscription assignment. Node.js, Express, MongoDB, and plain HTML/CSS/JS on the front end (no framework, no template).
+
+## The two problems, and how the site answers them
+
+| Why people don't subscribe | What Pocketful does |
+|---|---|
+| "I don't know if I'll like the snacks" | **Taste Dials**: four sliders (sweet, salty, spicy, crunch) rebuild the visitor's box live, with a match % on every snack. **AI Snack Sommelier**: describe a mood in plain words and Claude turns the dials for you. Swap any snack, set dietary filters, and start with a 5-snack Taster box. |
+| "I don't want to be stuck" | **One private manage link** (no account, no password): **skip** a month (with undo), **pause** 1 to 3 months (auto-restarts), or **cancel** in one tap (with a come-back button). A demo account is linked from the landing page so anyone can try it. |
+
+## Features checklist (from the brief)
+
+- [x] Landing page, hand-designed, mobile first (sticky summary bar on phones)
+- [x] Interactive experience: Taste Dials + live box with swaps
+- [x] Live AI feature: Snack Sommelier (`POST /api/ai/sommelier`)
+- [x] Image made with AI: see "Your AI image" below
+- [x] Subscribe flow saved to MongoDB
+- [x] Skip / pause / cancel page
+- [x] Password-protected admin page with subscribers and their choices
+- [x] Sample data: 18 snacks, 28 subscribers (mixed active, paused and cancelled)
+
+## How the AI feature works (and why it is safe)
+
+1. The visitor types a mood. The server sends it to the Anthropic Messages API with the pantry as context and asks for JSON: four dial values plus a short note.
+2. The reply is **never trusted blindly**. Dials are clamped to 0-5, then the *same* matcher used everywhere else builds the box from the real database. The AI can't invent a snack or break a dietary filter.
+3. If there is no API key, the API is slow, or it errors, a keyword-based fallback answers instead, and the UI labels it "Smart match" rather than "AI". The feature degrades, it doesn't break.
+4. The note is rendered as text (never HTML), and the mood is passed as a user message, not mixed into the system prompt.
+
+## Project structure
+
+```
+shared/matcher.js     taste-matching logic, used by BOTH server and browser (one source of truth)
+src/
+  server.js           boot: connect DB, seed if empty, listen
+  app.js              express app, security headers (CSP), static files
+  config.js           environment variables
+  plans.js            plans and prices
+  models/             Snack, Subscriber (Mongoose)
+  routes/
+    public.js         GET snacks/plans, POST subscribe
+    ai.js             POST sommelier
+    manage.js         GET/PATCH a subscription by private token
+    admin.js          login, stats, subscriber list, CSV export
+  lib/
+    dates.js          shipping calendar (5th of each month, 3-day lock)
+    auth.js           signed, HttpOnly admin cookie
+    http.js           validation helper + error handler
+  seed/               sample snacks and subscribers
+public/               index / manage / admin pages, css, js, images
+test/                 matcher + date logic tests (node:test, zero extra deps)
+```
+
+## Run it locally
+
+```bash
+npm install
+cp .env.example .env        # then edit MONGODB_URI and ADMIN_PASSWORD
+npm run dev                 # http://localhost:3000
+```
+
+The first start fills an empty database with sample data automatically. `npm run seed` wipes and refills it. `npm test` runs the unit tests.
+
+## Deploy (free): MongoDB Atlas + Render
+
+1. **Database**: create a free **M0** cluster on [MongoDB Atlas](https://www.mongodb.com/atlas). Add a database user, and under *Network Access* allow `0.0.0.0/0` (Render's IPs change). Copy the connection string and put `/pocketful` before the `?`.
+2. **Code**: push this folder to a new GitHub repository.
+3. **Host**: on [Render](https://render.com) choose *New → Web Service*, connect the repo, then:
+   - Build command: `npm install`
+   - Start command: `npm start`
+   - Environment variables: `MONGODB_URI`, `ADMIN_PASSWORD`, `NODE_ENV=production`, and optionally `ANTHROPIC_API_KEY`
+4. Open the URL. Sample data loads on first boot. Free Render services sleep after inactivity, so open the link once before you share it (first load can take ~30 seconds).
+
+### Environment variables
+
+| Name | Required | Purpose |
+|---|---|---|
+| `MONGODB_URI` | yes | Atlas connection string |
+| `ADMIN_PASSWORD` | yes (in production) | Password for `/admin` |
+| `ANTHROPIC_API_KEY` | no | Turns on the live AI Sommelier. Without it the smart fallback answers. |
+| `ANTHROPIC_MODEL` | no | Defaults to `claude-haiku-5-5` |
+| `SESSION_SECRET` | no | Signs the admin cookie (defaults to a key derived from the password) |
+| `AUTO_SEED` | no | `false` disables first-boot sample data |
+
+## Your AI image
+
+The hero includes an original AI-assisted vector illustration at **`public/img/hero-ai.svg`**. The browser loads it automatically. If you later make a raster hero image with an image-generation tool, save it as **`public/img/hero-ai.jpg`** (about 1200 px wide, under 300 KB if possible); it takes precedence over the SVG. Describe the asset accurately in your submission note and mention the tool and prompt for any generated image.
+
+## Demo accounts
+
+- **Subscriber demo**: `/manage?token=demo-pocketful` (always active, with a *Reset the demo* button)
+- **Admin**: `/admin`, using the `ADMIN_PASSWORD` you set
+
+## API summary
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/api/snacks`, `/api/plans` | catalogue |
+| POST | `/api/subscribe` | validated with zod, rate limited, honeypot, server rebuilds the box |
+| POST | `/api/ai/sommelier` | rate limited, AI with fallback |
+| GET / PATCH | `/api/manage/:token` | actions: `skip`, `undo-skip`, `pause`, `resume`, `cancel`, `reactivate` |
+| POST | `/api/admin/login`, `/logout` | login is rate limited |
+| GET | `/api/admin/subscribers`, `/stats`, `/export.csv` | cookie required |
+
+## Design decisions worth explaining
+
+- **One matcher, two runtimes.** `shared/matcher.js` runs in the browser (instant feedback) and on the server (validation, seeding). The box a visitor previews is the box we save.
+- **Never trust the browser.** On subscribe, the server keeps only the visitor's valid, diet-safe picks and rebuilds the rest, so a tampered request still produces a valid box.
+- **No accounts.** A 128-bit random token in a private link is the "login". Simpler for users, and it removes passwords from the threat model.
+- **No cron job.** Pauses end and ship dates roll forward lazily (`reconcile` in `lib/dates.js`) whenever a subscription is read.
+- **Security basics**: Helmet with a strict CSP, `textContent`-only rendering (no `innerHTML` with user data), rate limits, timing-safe password compare, signed HttpOnly SameSite cookie, CSV-injection protection on export.
+
+## Ideas for next
+
+Real payments (Razorpay), email/WhatsApp reminders before each lock date, a per-snack rating after each box that feeds back into the dials, and a gifting flow.
