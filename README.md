@@ -15,7 +15,7 @@ Built for the Carbiforce snack-subscription assignment. Node.js, Express, MongoD
 
 - [x] Landing page, hand-designed, mobile first (sticky summary bar on phones)
 - [x] Interactive experience: Taste Dials + live box with swaps
-- [x] Live AI feature: Snack Sommelier (`POST /api/ai/sommelier`)
+- [ ] Live AI feature: Snack Sommelier uses Claude when `ANTHROPIC_API_KEY` is configured; otherwise the keyword fallback is active.
 - [x] Image made with AI: see "Your AI image" below
 - [x] Subscribe flow saved to MongoDB
 - [x] Skip / pause / cancel page
