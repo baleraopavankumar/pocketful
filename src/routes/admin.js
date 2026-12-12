@@ -72,6 +72,7 @@ const row = (s) => ({
   nextShipDate: s.nextShipDate,
   cancelReason: s.cancelReason,
   createdAt: s.createdAt,
+  updatedAt: s.updatedAt,
 });
 
 router.get('/subscribers', async (req, res) => {

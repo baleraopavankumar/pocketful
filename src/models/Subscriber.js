@@ -6,7 +6,7 @@ const dial = { type: Number, min: 0, max: 5, required: true };
 const subscriberSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 80 },
-    email: { type: String, required: true, trim: true, lowercase: true, maxlength: 120, index: true },
+    email: { type: String, required: true, trim: true, lowercase: true, maxlength: 120, unique: true },
     phone: { type: String, trim: true, maxlength: 20, default: '' },
     address: { type: String, required: true, trim: true, maxlength: 200 },
     city: { type: String, required: true, trim: true, maxlength: 60 },

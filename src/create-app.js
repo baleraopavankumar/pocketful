@@ -4,7 +4,7 @@ const helmet = require('helmet');
 const config = require('./config');
 const { errorHandler } = require('./lib/http');
 
-function createApp({ app = express(), beforeRequests } = {}) {
+function createApp({ app = express(), beforeRequests, models = {} } = {}) {
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
 
@@ -33,9 +33,13 @@ function createApp({ app = express(), beforeRequests } = {}) {
     });
   }
 
-  app.use('/api', require('./routes/public'));
+  app.use('/api', (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+  app.use('/api', require('./routes/public')(models));
   app.use('/api/ai', require('./routes/ai'));
-  app.use('/api/manage', require('./routes/manage'));
+  app.use('/api/manage', require('./routes/manage')(models));
   app.use('/api/admin', require('./routes/admin'));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
 

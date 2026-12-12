@@ -9,8 +9,6 @@ const { PLANS, PLAN_IDS, getPlan } = require('../plans');
 const { nextShipDate } = require('../lib/dates');
 const { HttpError, parse } = require('../lib/http');
 
-const router = Router();
-
 const DIET_FLAGS = ['vegan', 'gluten-free', 'nut-free'];
 const dial = z.number().int().min(0).max(5);
 
@@ -37,62 +35,75 @@ const subscribeLimiter = rateLimit({
   message: { error: 'Too many sign-ups from this network. Please try again later.' },
 });
 
-router.get('/plans', (_req, res) => res.json(PLANS));
+function createPublicRouter({ SubscriberModel = Subscriber, SnackModel = Snack } = {}) {
+  const router = Router();
 
-router.get('/snacks', async (_req, res) => {
-  const snacks = await Snack.find({}, { _id: 0 }).sort({ name: 1 }).lean();
-  res.set('Cache-Control', 'public, max-age=300');
-  res.json(snacks);
-});
+  router.get('/plans', (_req, res) => res.json(PLANS));
 
-router.post('/subscribe', subscribeLimiter, async (req, res) => {
-  const data = parse(subscribeSchema, req.body);
-
-  // Bots fill the hidden field. Pretend it worked so they learn nothing.
-  if (data.website) return res.status(201).json({ ok: true });
-
-  const existing = await Subscriber.findOne({ email: data.email, status: { $ne: 'cancelled' } }).lean();
-  if (existing) {
-    throw new HttpError(409, 'This email already has a Pocketful subscription. Use your manage link to change it.');
-  }
-
-  // Never trust the browser's box. Keep the visitor's picks that are real and diet-safe,
-  // then let the matcher fill the rest. A tampered request still produces a valid box.
-  const plan = getPlan(data.plan);
-  const catalog = await Snack.find({}, { _id: 0 }).lean();
-  const box = Matcher.buildBox(catalog, {
-    tastes: data.tastes,
-    diet: data.diet,
-    size: plan.size,
-    pinned: [...new Set(data.snacks)],
-  });
-  if (!box.length) throw new HttpError(400, 'No snacks match those dietary filters. Try removing one.');
-
-  const manageToken = crypto.randomBytes(16).toString('hex');
-  await Subscriber.create({
-    name: data.name,
-    email: data.email,
-    phone: data.phone,
-    address: data.address,
-    city: data.city,
-    pincode: data.pincode,
-    plan: plan.id,
-    tastes: Matcher.normaliseTastes(data.tastes),
-    diet: data.diet,
-    snacks: box.map((b) => b.slug),
-    note: data.note,
-    matchScore: Matcher.averageMatch(box),
-    nextShipDate: nextShipDate(),
-    manageToken,
+  router.get('/snacks', async (_req, res) => {
+    const snacks = await SnackModel.find({}, { _id: 0 }).sort({ name: 1 }).lean();
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json(snacks);
   });
 
-  res.status(201).json({
-    ok: true,
-    manageUrl: `/manage?token=${manageToken}`,
-    plan,
-    box,
-    nextShipDate: nextShipDate(),
-  });
-});
+  router.post('/subscribe', subscribeLimiter, async (req, res) => {
+    const data = parse(subscribeSchema, req.body);
 
-module.exports = router;
+    // Bots fill the hidden field. Pretend it worked so they learn nothing.
+    if (data.website) return res.status(201).json({ ok: true });
+
+    const existing = await SubscriberModel.findOne({ email: data.email }).lean();
+    if (existing) {
+      throw new HttpError(409, 'This email already has a Pocketful record. Use your manage link to reactivate or manage it.');
+    }
+
+    // Never trust the browser's box. Keep the visitor's picks that are real and diet-safe,
+    // then let the matcher fill the rest. A tampered request still produces a valid box.
+    const plan = getPlan(data.plan);
+    const catalog = await SnackModel.find({}, { _id: 0 }).lean();
+    const box = Matcher.buildBox(catalog, {
+      tastes: data.tastes,
+      diet: data.diet,
+      size: plan.size,
+      pinned: [...new Set(data.snacks)],
+    });
+    if (!box.length) throw new HttpError(400, 'No snacks match those dietary filters. Try removing one.');
+
+    const manageToken = crypto.randomBytes(16).toString('hex');
+    try {
+      await SubscriberModel.create({
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        address: data.address,
+        city: data.city,
+        pincode: data.pincode,
+        plan: plan.id,
+        tastes: Matcher.normaliseTastes(data.tastes),
+        diet: data.diet,
+        snacks: box.map((b) => b.slug),
+        note: data.note,
+        matchScore: Matcher.averageMatch(box),
+        nextShipDate: nextShipDate(),
+        manageToken,
+      });
+    } catch (error) {
+      if (error.code === 11000 && (error.keyPattern?.email || error.keyValue?.email)) {
+        throw new HttpError(409, 'This email already has a Pocketful record. Use your manage link to reactivate or manage it.');
+      }
+      throw error;
+    }
+
+    res.status(201).json({
+      ok: true,
+      manageUrl: `/manage?token=${manageToken}`,
+      plan,
+      box,
+      nextShipDate: nextShipDate(),
+    });
+  });
+
+  return router;
+}
+
+module.exports = createPublicRouter;

@@ -8,18 +8,6 @@ const { HttpError, parse } = require('../lib/http');
 const { resetDemo } = require('../seed');
 const { DEMO_TOKEN } = require('../seed/subscribers');
 
-const router = Router();
-
-router.use(
-  rateLimit({
-    windowMs: 10 * 60 * 1000,
-    limit: 120,
-    standardHeaders: 'draft-7',
-    legacyHeaders: false,
-    message: { error: 'Too many requests. Please slow down a little.' },
-  })
-);
-
 const tokenSchema = z.string().regex(/^[\w-]{8,64}$/);
 
 const actionSchema = z.discriminatedUnion('action', [
@@ -31,15 +19,6 @@ const actionSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('reactivate') }),
 ]);
 
-async function load(token) {
-  const parsed = tokenSchema.safeParse(token);
-  const sub = parsed.success ? await Subscriber.findOne({ manageToken: parsed.data }) : null;
-  if (!sub) throw new HttpError(404, "We couldn't find that subscription. Check your manage link.");
-  if (reconcile(sub)) await sub.save();
-  return sub;
-}
-
-/** Only what the subscriber needs to see. Never the token of anyone else, never internal ids. */
 const view = (sub) => ({
   name: sub.name,
   firstName: sub.name.split(' ')[0],
@@ -98,23 +77,46 @@ const handlers = {
   },
 };
 
-router.get('/:token', async (req, res) => {
-  res.json(view(await load(req.params.token)));
-});
+function createManageRouter({ SubscriberModel = Subscriber, resetDemoFn = resetDemo } = {}) {
+  const router = Router();
+  const load = async (token) => {
+    const parsed = tokenSchema.safeParse(token);
+    const sub = parsed.success ? await SubscriberModel.findOne({ manageToken: parsed.data }) : null;
+    if (!sub) throw new HttpError(404, "We couldn't find that subscription. Check your manage link.");
+    if (reconcile(sub)) await sub.save();
+    return sub;
+  };
 
-router.patch('/:token', async (req, res) => {
-  const body = parse(actionSchema, req.body);
-  const sub = await load(req.params.token);
-  handlers[body.action](sub, body);
-  await sub.save();
-  res.json(view(sub));
-});
+  router.use(
+    rateLimit({
+      windowMs: 10 * 60 * 1000,
+      limit: 120,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+      message: { error: 'Too many requests. Please slow down a little.' },
+    })
+  );
 
-// Lets reviewers put the demo account back after trying Cancel. Only ever touches the demo.
-router.post('/:token/reset-demo', async (req, res) => {
-  if (req.params.token !== DEMO_TOKEN) throw new HttpError(403, 'Only the demo account can be reset.');
-  await resetDemo();
-  res.json(view(await load(DEMO_TOKEN)));
-});
+  router.get('/:token', async (req, res) => {
+    res.json(view(await load(req.params.token)));
+  });
 
-module.exports = router;
+  router.patch('/:token', async (req, res) => {
+    const body = parse(actionSchema, req.body);
+    const sub = await load(req.params.token);
+    handlers[body.action](sub, body);
+    await sub.save();
+    res.json(view(sub));
+  });
+
+  // Lets reviewers put the demo account back after trying Cancel. Only ever touches the demo.
+  router.post('/:token/reset-demo', async (req, res) => {
+    if (req.params.token !== DEMO_TOKEN) throw new HttpError(403, 'Only the demo account can be reset.');
+    await resetDemoFn();
+    res.json(view(await load(DEMO_TOKEN)));
+  });
+
+  return router;
+}
+
+module.exports = createManageRouter;
