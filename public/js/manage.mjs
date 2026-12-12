@@ -142,10 +142,22 @@ $('#resetDemo').addEventListener('click', async () => {
 });
 
 (async function boot() {
-  snacks = snackIndex(await api('/api/snacks').catch(() => []));
+  try {
+    snacks = snackIndex(await api('/api/snacks'));
+  } catch (err) {
+    snacks = new Map();
+    toast(`Snack details couldn't load: ${err.message}`);
+  }
   const fromUrl = new URLSearchParams(location.search).get('token');
   const code = fromUrl || store.get('pf_token');
-  if (code && (await open(code)) === true) return;
+  if (code) {
+    const result = await open(code);
+    if (result === true) return;
+    lookupEl.hidden = false;
+    $('#lookupMsg').textContent = result.status === 404
+      ? "We couldn't find that subscription. Check your manage link or code."
+      : result.message;
+    return;
+  }
   lookupEl.hidden = false;
-  if (fromUrl) $('#lookupMsg').textContent = "We couldn't find that subscription. Check your link or code.";
 })();
